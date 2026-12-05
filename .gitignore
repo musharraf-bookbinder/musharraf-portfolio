@@ -1,0 +1,20 @@
+# Dependencies & Build Outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/bin/
+backend/obj/
+backend/.vs/
+
+# Local Database & Environment Files
+backend/portfolio.db
+backend/portfolio.db-shm
+backend/portfolio.db-wal
+*.env
+!.env.example
+frontend/*.env
+!frontend/.env.example
+
+# OS & Editor
+.DS_Store
+Thumbs.db

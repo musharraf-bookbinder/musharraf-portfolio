@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark light;
+  --surface-canvas: #0a0e17;
+  --surface-card: #111724;
+  --surface-light: #f8f6f0;
+  --surface-white: #ffffff;
+  --text-primary: #f1f5f9;
+  --text-dark: #0f172a;
+  --border-subtle: #1e293b;
+  --border-light: #e2e8f0;
+  --border-thumb: #212b40;
+  --accent-copper: #e06c3b;
+  --accent-copper-ring: #f08a5d;
+  --accent-cobalt: #2563eb;
+  --shadow-card-dark: 0 4px 20px -2px rgba(0, 0, 0, 0.45), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-card-dark-hover: 0 10px 24px -6px rgba(224, 108, 59, 0.18), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+  --shadow-card-light: 0 4px 14px -3px rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-card-light-hover: 0 10px 22px -5px rgba(37, 99, 235, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-canvas: #0a0e17;
+  --surface-card: #111724;
+  --text-primary: #f1f5f9;
+  --border-subtle: #1e293b;
+  --border-thumb: #212b40;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Accessible focus-visible baseline */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent-copper-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-copper);
+}
+
+/* 3D Perspective Helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Light & Dark Section Styling */
+.section-dark {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  background-image: radial-gradient(rgba(224, 108, 59, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.section-light {
+  background-color: var(--surface-light);
+  color: var(--text-dark);
+  background-image: radial-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Tactile Panels - Dark vs Light */
+.tactile-card,
+.tactile-card-dark {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card-dark);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tactile-card-hover:hover,
+.tactile-card-dark:hover {
+  border-color: var(--accent-copper);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-dark-hover);
+}
+
+.tactile-card-light {
+  background: var(--surface-white);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card-light);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tactile-card-light:hover {
+  border-color: var(--accent-cobalt);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-light-hover);
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tactile-card,
+  .tactile-card-dark,
+  .tactile-card-light {
+    transition: none;
+  }
+  .tactile-card-hover:hover,
+  .tactile-card-dark:hover,
+  .tactile-card-light:hover {
+    transform: none;
+  }
+}

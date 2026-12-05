@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+portfolio.db
+portfolio.db-shm
+portfolio.db-wal
