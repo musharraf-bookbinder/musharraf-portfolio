@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle2, AlertCircle, RefreshCw, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, RefreshCw, Mail, MapPin, Phone, ShieldCheck, Copy, Check, ExternalLink } from 'lucide-react';
 import { sendContactRequest } from '../services/api';
 import type { ContactResponse, ProfileInfo } from '../types';
 import { LinkedinIcon } from './LinkedinIcon';
@@ -21,6 +21,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [response, setResponse] = useState<ContactResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const whatsappNumber = profile.phone.replace(/[^0-9]/g, '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,29 +85,63 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
               </div>
 
               <div className="space-y-3.5 font-mono text-xs">
-                <div className="flex items-center gap-3 p-3 rounded bg-paper-950 border border-steel-800">
-                  <div className="w-8 h-8 rounded bg-copper-500/10 flex items-center justify-center text-copper-400">
-                    <Mail className="w-4 h-4" />
+                <div className="flex items-center justify-between gap-3 p-3 rounded bg-paper-950 border border-steel-800">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded bg-copper-500/10 flex items-center justify-center text-copper-400 shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs text-slate-400 uppercase tracking-wider">Email Address</div>
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="text-copper-300 font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 rounded active:opacity-80 truncate block"
+                      >
+                        {profile.email}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-400 uppercase tracking-wider">Email Address</div>
-                    <a
-                      href={`mailto:${profile.email}`}
-                      className="text-copper-300 font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 rounded active:opacity-80"
-                    >
-                      {profile.email}
-                    </a>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    data-cursor="COPY"
+                    className="px-2.5 py-1.5 rounded bg-ink-900 hover:bg-ink-800 text-slate-300 hover:text-white border border-steel-700 text-xs font-mono flex items-center gap-1.5 shrink-0 transition-colors motion-reduce:transition-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 disabled:opacity-50"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-sage-400" />
+                        <span className="text-sage-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-copper-400" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 rounded bg-paper-950 border border-steel-800">
-                  <div className="w-8 h-8 rounded bg-ink-900 border border-steel-700 flex items-center justify-center text-blue-400">
-                    <Phone className="w-4 h-4" />
+                <div className="flex items-center justify-between gap-3 p-3 rounded bg-paper-950 border border-steel-800">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-ink-900 border border-steel-700 flex items-center justify-center text-blue-400 shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-400 uppercase tracking-wider">Phone / WhatsApp</div>
+                      <span className="text-slate-200 font-bold">{profile.phone}</span>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-400 uppercase tracking-wider">Phone / WhatsApp</div>
-                    <span className="text-slate-200 font-bold">{profile.phone}</span>
-                  </div>
+                  <a
+                    href={`https://wa.me/${whatsappNumber}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Chat on WhatsApp"
+                    data-cursor="WHATSAPP"
+                    className="px-2.5 py-1.5 rounded bg-sage-500/10 hover:bg-sage-500/20 text-sage-400 border border-sage-500/30 text-xs font-mono font-bold flex items-center gap-1 shrink-0 transition-colors motion-reduce:transition-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                  >
+                    <span>WhatsApp</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
 
                 <div className="flex items-center gap-3 p-3 rounded bg-paper-950 border border-steel-800">

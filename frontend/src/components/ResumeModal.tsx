@@ -120,7 +120,7 @@ ${education.map((ed) => `- ${ed.degree} — ${ed.institution} (${ed.grade})`).jo
             </div>
           </div>
 
-          <div className="bg-paper-950 p-6 rounded-xl border border-steel-800 space-y-5 font-sans">
+          <div id="printable-resume" className="bg-paper-950 p-6 rounded-xl border border-steel-800 space-y-5 font-sans">
             <div className="border-b border-steel-800 pb-4 space-y-1.5">
               <h2 className="font-display text-2xl font-extrabold text-white">{profile.name}</h2>
               <p className="text-xs font-mono text-copper-400 font-bold">{profile.subtitle}</p>

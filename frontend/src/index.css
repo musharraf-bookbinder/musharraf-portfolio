@@ -143,3 +143,49 @@ body {
     transform: none;
   }
 }
+
+/* ATS-Friendly Print Styles for ResumeModal */
+@media print {
+  @page {
+    margin: 0.5in;
+    size: A4 portrait;
+  }
+
+  body {
+    background: var(--surface-white) !important;
+    color: var(--text-dark) !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible;
+  }
+
+  #printable-resume {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: var(--surface-white) !important;
+    color: var(--text-dark) !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  #printable-resume h2,
+  #printable-resume h3,
+  #printable-resume h4,
+  #printable-resume p,
+  #printable-resume span,
+  #printable-resume li,
+  #printable-resume a {
+    color: var(--text-dark) !important;
+    background: transparent !important;
+    border-color: var(--border-light) !important;
+  }
+}

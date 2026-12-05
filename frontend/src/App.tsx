@@ -1,19 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
 import { Timeline } from './components/Timeline';
 import { SkillsMatrix } from './components/SkillsMatrix';
 import { ProjectsExplorer } from './components/ProjectsExplorer';
-import { EngineeringLab } from './components/EngineeringLab';
-import { Terminal } from './components/Terminal';
 import { ContactSection } from './components/ContactSection';
-import { CommandPalette } from './components/CommandPalette';
-import { ResumeModal } from './components/ResumeModal';
 import { CustomCursor } from './components/CustomCursor';
 import { ExplorationProgress } from './components/ExplorationProgress';
 import { LinkedinIcon } from './components/LinkedinIcon';
 import { GithubIcon } from './components/GithubIcon';
+
+const EngineeringLab = lazy(() =>
+  import('./components/EngineeringLab').then((m) => ({ default: m.EngineeringLab }))
+);
+const Terminal = lazy(() =>
+  import('./components/Terminal').then((m) => ({ default: m.Terminal }))
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+const ResumeModal = lazy(() =>
+  import('./components/ResumeModal').then((m) => ({ default: m.ResumeModal }))
+);
 import {
   fetchProfile,
   fetchExperiences,
@@ -182,15 +191,17 @@ export function App() {
         <Timeline experiences={experiences} education={education} achievements={achievements} />
         <SkillsMatrix skillCategories={skills} />
         <ProjectsExplorer projects={projects} />
-        <EngineeringLab />
-        <Terminal
-          profile={profile}
-          projects={projects}
-          experiences={experiences}
-          skills={skills}
-          achievements={achievements}
-          education={education}
-        />
+        <Suspense fallback={<div className="py-24 text-center font-mono text-xs text-slate-400">Loading diagnostic modules...</div>}>
+          <EngineeringLab />
+          <Terminal
+            profile={profile}
+            projects={projects}
+            experiences={experiences}
+            skills={skills}
+            achievements={achievements}
+            education={education}
+          />
+        </Suspense>
         <ContactSection profile={profile} />
       </main>
 
@@ -240,19 +251,21 @@ export function App() {
       </footer>
 
       {/* Modals */}
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onOpenResume={() => setIsResumeModalOpen(true)}
-      />
+      <Suspense fallback={null}>
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          onOpenResume={() => setIsResumeModalOpen(true)}
+        />
 
-      <ResumeModal
-        isOpen={isResumeModalOpen}
-        onClose={() => setIsResumeModalOpen(false)}
-        profile={profile}
-        experiences={experiences}
-        education={education}
-      />
+        <ResumeModal
+          isOpen={isResumeModalOpen}
+          onClose={() => setIsResumeModalOpen(false)}
+          profile={profile}
+          experiences={experiences}
+          education={education}
+        />
+      </Suspense>
     </div>
   );
 }
