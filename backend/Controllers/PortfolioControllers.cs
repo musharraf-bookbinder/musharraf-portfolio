@@ -225,13 +225,47 @@ namespace MusharrafPortfolio.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class ContactController : ControllerBase
+    public class ContactController : PortfolioControllerBase
     {
         private readonly IPortfolioService _service;
+        private readonly IConfiguration _configuration;
 
-        public ContactController(IPortfolioService service)
+        public ContactController(IPortfolioService service, IConfiguration configuration)
         {
             _service = service;
+            _configuration = configuration;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<ApiResponse<List<ContactMessage>>>> GetContactMessages(
+            [FromHeader(Name = "X-Admin-Key")] string? headerKey,
+            [FromQuery] string? key)
+        {
+            var sw = Stopwatch.StartNew();
+            var configuredKey = _configuration["ADMIN_API_KEY"] ?? Environment.GetEnvironmentVariable("ADMIN_API_KEY");
+            if (string.IsNullOrWhiteSpace(configuredKey))
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiResponse<List<ContactMessage>>
+                {
+                    Success = false,
+                    Message = "ADMIN_API_KEY is not configured on the server.",
+                    ExecutionTimeMs = Math.Max(1, sw.ElapsedMilliseconds)
+                });
+            }
+
+            var providedKey = headerKey ?? key;
+            if (!string.Equals(providedKey, configuredKey, StringComparison.Ordinal))
+            {
+                return Unauthorized(new ApiResponse<List<ContactMessage>>
+                {
+                    Success = false,
+                    Message = "Invalid or missing admin key.",
+                    ExecutionTimeMs = Math.Max(1, sw.ElapsedMilliseconds)
+                });
+            }
+
+            var messages = await _service.GetContactMessagesAsync();
+            return Ok(SuccessResponse(messages, "Contact inquiries retrieved successfully", sw));
         }
 
         [HttpPost]

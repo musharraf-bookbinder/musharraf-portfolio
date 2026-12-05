@@ -23,6 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 // Dependency Injection
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
 builder.Services.AddScoped<IPortfolioService, PortfolioService>();
 

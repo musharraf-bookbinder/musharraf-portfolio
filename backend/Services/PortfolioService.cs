@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 using MusharrafPortfolio.API.DTOs;
 using MusharrafPortfolio.API.Models;
 using MusharrafPortfolio.API.Repositories;
@@ -15,17 +18,26 @@ namespace MusharrafPortfolio.API.Services
         Task<List<AchievementItem>> GetAchievementsAsync();
         Task<List<EducationItem>> GetEducationAsync();
         Task<ContactResponseDto> ProcessContactRequestAsync(ContactRequestDto request);
+        Task<List<ContactMessage>> GetContactMessagesAsync();
     }
 
     public class PortfolioService : IPortfolioService
     {
         private readonly IPortfolioRepository _repository;
         private readonly ILogger<PortfolioService> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        public PortfolioService(IPortfolioRepository repository, ILogger<PortfolioService> logger)
+        public PortfolioService(
+            IPortfolioRepository repository,
+            ILogger<PortfolioService> logger,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _repository = repository;
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<ProfileInfo?> GetProfileAsync()
@@ -84,6 +96,7 @@ namespace MusharrafPortfolio.API.Services
             };
 
             await _repository.SaveContactMessageAsync(messageEntity);
+            await SendNotificationsAsync(messageEntity);
 
             return new ContactResponseDto
             {
@@ -92,6 +105,71 @@ namespace MusharrafPortfolio.API.Services
                 TransactionId = messageEntity.TransactionId,
                 Timestamp = messageEntity.SubmittedAt
             };
+        }
+
+        public async Task<List<ContactMessage>> GetContactMessagesAsync()
+        {
+            return await _repository.GetContactMessagesAsync();
+        }
+
+        private async Task SendNotificationsAsync(ContactMessage msg)
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(5);
+
+            // 1. Optional Resend HTTPS email notification (https://resend.com - free tier)
+            var resendKey = _configuration["RESEND_API_KEY"] ?? Environment.GetEnvironmentVariable("RESEND_API_KEY");
+            var recipientEmail = _configuration["NOTIFICATION_EMAIL"]
+                ?? Environment.GetEnvironmentVariable("NOTIFICATION_EMAIL")
+                ?? "bookbinder.musharraf@gmail.com";
+
+            if (!string.IsNullOrWhiteSpace(resendKey))
+            {
+                try
+                {
+                    using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails");
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", resendKey);
+                    var emailPayload = new
+                    {
+                        from = "Portfolio <onboarding@resend.dev>",
+                        to = new[] { recipientEmail },
+                        reply_to = msg.Email,
+                        subject = $"[Portfolio Inquiry #{msg.TransactionId}] {msg.Subject}",
+                        text = $"From: {msg.Name} ({msg.Email})\nSubject: {msg.Subject}\nTxID: {msg.TransactionId}\nTime (UTC): {msg.SubmittedAt:O}\n\nMessage:\n{msg.Message}"
+                    };
+                    req.Content = new StringContent(JsonSerializer.Serialize(emailPayload), Encoding.UTF8, "application/json");
+                    var res = await client.SendAsync(req);
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("Resend notification returned {StatusCode}", res.StatusCode);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to send Resend email notification for TxID {TxId}", msg.TransactionId);
+                }
+            }
+
+            // 2. Optional Discord/Slack-compatible HTTPS webhook notification
+            var webhookUrl = _configuration["WEBHOOK_URL"] ?? Environment.GetEnvironmentVariable("WEBHOOK_URL");
+            if (!string.IsNullOrWhiteSpace(webhookUrl))
+            {
+                try
+                {
+                    var text = $"**New Portfolio Inquiry (`#{msg.TransactionId}`)**\n**From:** {msg.Name} ({msg.Email})\n**Subject:** {msg.Subject}\n**Message:** {msg.Message}";
+                    var webhookPayload = new { content = text, text };
+                    using var content = new StringContent(JsonSerializer.Serialize(webhookPayload), Encoding.UTF8, "application/json");
+                    var res = await client.PostAsync(webhookUrl, content);
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("Webhook notification returned {StatusCode}", res.StatusCode);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to send webhook notification for TxID {TxId}", msg.TransactionId);
+                }
+            }
         }
     }
 }
