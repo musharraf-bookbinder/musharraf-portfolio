@@ -23,6 +23,7 @@ export const Hero: React.FC<HeroProps> = ({
   const handleStart = () => {
     setShowSplash(false);
     onEnterExperience();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const scrollTo = (id: string) => {

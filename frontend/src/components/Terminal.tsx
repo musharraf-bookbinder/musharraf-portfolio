@@ -65,10 +65,17 @@ export const Terminal: React.FC<TerminalProps> = ({
     },
   ]);
 
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+    }
   }, [history]);
 
   const handleCommand = (e: React.FormEvent) => {
@@ -247,7 +254,10 @@ export const Terminal: React.FC<TerminalProps> = ({
             </button>
           </div>
 
-          <div className="p-6 bg-paper-950 font-mono text-xs space-y-4 max-h-96 overflow-y-auto min-h-[280px]">
+          <div
+            ref={scrollContainerRef}
+            className="p-6 bg-paper-950 font-mono text-xs space-y-4 max-h-96 overflow-y-auto min-h-[280px]"
+          >
             {history.map((item) => (
               <div key={item.id} className="space-y-1">
                 <div className="flex items-center gap-2 text-copper-400">
@@ -277,8 +287,6 @@ export const Terminal: React.FC<TerminalProps> = ({
                 <CornerDownLeft className="w-3.5 h-3.5" />
               </button>
             </form>
-
-            <div ref={bottomRef} />
           </div>
         </div>
       </div>
