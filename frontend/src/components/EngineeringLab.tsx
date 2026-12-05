@@ -186,8 +186,14 @@ export const EngineeringLab: React.FC = () => {
 
                 <div className="flex items-center gap-3">
                   {responseStatus && (
-                    <span className="px-2 py-0.5 rounded bg-sage-500/10 text-sage-400 border border-sage-500/20 font-bold">
-                      HTTP {responseStatus} OK
+                    <span
+                      className={`px-2 py-0.5 rounded border font-bold ${
+                        responseStatus < 400
+                          ? 'bg-sage-500/10 text-sage-400 border-sage-500/20'
+                          : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                      }`}
+                    >
+                      HTTP {responseStatus} {responseStatus < 400 ? 'OK' : 'OFFLINE'}
                     </span>
                   )}
                   {latencyMs !== null && (
@@ -206,7 +212,7 @@ export const EngineeringLab: React.FC = () => {
               {/* Telemetry Footer */}
               <div className="bg-paper-900 px-5 py-2.5 border-t border-steel-800 flex items-center justify-between text-xs font-mono text-slate-400">
                 <span>ASP.NET Core 9.0 Web API Engine</span>
-                <span>Port: 5050</span>
+                <span>{API_BASE_URL.replace(/\/api\/?$/, '')}</span>
               </div>
             </div>
           </div>
