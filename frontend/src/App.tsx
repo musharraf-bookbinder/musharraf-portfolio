@@ -158,7 +158,7 @@ export function App() {
       />
 
       {/* Exploration Bar below Header */}
-      <div className="pt-16">
+      <div className="pt-[68px]">
         <ExplorationProgress exploredSections={exploredSections} activeSection={activeSection} />
       </div>
 
